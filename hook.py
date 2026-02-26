@@ -16,6 +16,18 @@ import sounddevice as sd
 SR = 44100
 
 
+ATTACK_S = 0.006  # 6ms linear attack on every sound
+
+
+def _apply_envelope(w, fade_rate):
+    n = len(w)
+    t = np.linspace(0, n / SR, n, endpoint=False)
+    attack_samples = int(SR * ATTACK_S)
+    env = np.exp(-t * fade_rate)
+    env[:attack_samples] *= np.linspace(0, 1, attack_samples)
+    return w * env
+
+
 def gen(freq, dur, vol, wave="sine", fade_rate=12):
     t = np.linspace(0, dur, int(SR * dur), endpoint=False)
     if wave == "sine":
@@ -26,13 +38,13 @@ def gen(freq, dur, vol, wave="sine", fade_rate=12):
         w = np.sign(np.sin(2 * np.pi * freq * t))
     else:
         w = np.sin(2 * np.pi * freq * t)
-    return (w * np.exp(-t * fade_rate) * vol).astype(np.float32)
+    return (_apply_envelope(w, fade_rate) * vol).astype(np.float32)
 
 
 def chord(freqs, dur, vol, fade_rate=5):
     t = np.linspace(0, dur, int(SR * dur), endpoint=False)
     w = sum(np.sin(2 * np.pi * f * t) for f in freqs) / len(freqs)
-    return (w * np.exp(-t * fade_rate) * vol).astype(np.float32)
+    return (_apply_envelope(w, fade_rate) * vol).astype(np.float32)
 
 
 # Tool → (freq, dur, vol, wave, fade_rate)
