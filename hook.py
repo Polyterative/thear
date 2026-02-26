@@ -51,7 +51,8 @@ TOOL_MAP = {
     "_default":    (440,  0.03, 0.10, "sine",     20),
 }
 
-STOP_CHORD = [261.63, 329.63, 392.00]  # C major
+STOP_CHORD         = [261.63, 329.63, 392.00]  # C major
+SUBAGENT_STOP_CHORD = [392.00, 493.88, 587.33]  # G major
 
 
 def main():
@@ -64,6 +65,10 @@ def main():
 
     if phase == "stop":
         samples = chord(STOP_CHORD, 0.5, 0.20, fade_rate=4)
+    elif phase == "subagent_stop":
+        samples = chord(SUBAGENT_STOP_CHORD, 0.4, 0.18, fade_rate=5)
+    elif phase == "post":
+        samples = gen(200, 0.03, 0.07, "sine", 35)
     else:
         tool_name = data.get("tool_name", "_default")
         params = TOOL_MAP.get(tool_name, TOOL_MAP["_default"])
