@@ -1,0 +1,83 @@
+# claude-sonify sound profile
+# freq: Hz | duration: seconds | volume: 0.0-1.0
+# wave: sine | triangle | square | noise
+# fade: exp | linear | none
+
+tones:
+  message_start:
+    freq: 80
+    duration: 0.3
+    volume: 0.15
+    wave: sine
+    fade: exp
+    fade_rate: 3
+
+  text_block_start:
+    freq: 300
+    duration: 0.03
+    volume: 0.12
+    wave: sine
+    fade: linear
+
+  token:
+    freq: 880
+    duration: 0.018
+    volume: 0.06
+    wave: sine
+    fade: exp
+    fade_rate: 25
+
+  tool_use_start:
+    freq: 2000
+    duration: 0.08
+    volume: 0.35
+    wave: sine
+    fade: exp
+    fade_rate: 12
+
+  tool_json_delta:
+    freq: 200
+    duration: 0.012
+    volume: 0.08
+    wave: triangle
+    fade: exp
+    fade_rate: 30
+
+  thinking_start:
+    freq: 60
+    duration: 0.5
+    volume: 0.08
+    wave: sine
+    fade: exp
+    fade_rate: 2
+
+  thinking_delta:
+    freq: 55
+    duration: 0.025
+    volume: 0.04
+    wave: sine
+    fade: linear
+
+  content_block_stop:
+    freq: 400
+    duration: 0.05
+    volume: 0.06
+    wave: sine
+    fade: exp
+    fade_rate: 15
+
+  error:
+    freq: 150
+    duration: 0.3
+    volume: 0.4
+    wave: square
+    fade: exp
+    fade_rate: 5
+
+chords:
+  message_stop:
+    freqs: [261.63, 329.63, 392.00]
+    duration: 0.4
+    volume: 0.18
+    fade: exp
+    fade_rate: 5
