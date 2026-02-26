@@ -16,19 +16,26 @@ import sounddevice as sd
 SR = 44100
 
 
-ATTACK_S = 0.006  # 6ms linear attack on every sound
+ATTACK_S  = 0.006  # 6ms linear attack
+RELEASE_S = 0.012  # 12ms linear release
 
 
-def _apply_envelope(w, fade_rate):
+def _apply_envelope(w, fade_rate, power=1.0):
+    """Exponential decay envelope with optional power curve shaping.
+    power > 1 → slower initial decay, longer sustain
+    power < 1 → faster initial decay
+    """
     n = len(w)
     t = np.linspace(0, n / SR, n, endpoint=False)
+    env = np.exp(-(t * fade_rate) ** power)
     attack_samples = int(SR * ATTACK_S)
-    env = np.exp(-t * fade_rate)
+    release_samples = int(SR * RELEASE_S)
     env[:attack_samples] *= np.linspace(0, 1, attack_samples)
+    env[-release_samples:] *= np.linspace(1, 0, release_samples)
     return w * env
 
 
-def gen(freq, dur, vol, wave="sine", fade_rate=12):
+def gen(freq, dur, vol, wave="sine", fade_rate=12, power=1.0):
     t = np.linspace(0, dur, int(SR * dur), endpoint=False)
     if wave == "sine":
         w = np.sin(2 * np.pi * freq * t)
@@ -38,13 +45,13 @@ def gen(freq, dur, vol, wave="sine", fade_rate=12):
         w = np.sign(np.sin(2 * np.pi * freq * t))
     else:
         w = np.sin(2 * np.pi * freq * t)
-    return (_apply_envelope(w, fade_rate) * vol).astype(np.float32)
+    return (_apply_envelope(w, fade_rate, power) * vol).astype(np.float32)
 
 
-def chord(freqs, dur, vol, fade_rate=5):
+def chord(freqs, dur, vol, fade_rate=5, power=1.0):
     t = np.linspace(0, dur, int(SR * dur), endpoint=False)
     w = sum(np.sin(2 * np.pi * f * t) for f in freqs) / len(freqs)
-    return (_apply_envelope(w, fade_rate) * vol).astype(np.float32)
+    return (_apply_envelope(w, fade_rate, power) * vol).astype(np.float32)
 
 
 # Tool → (freq, dur, vol, wave, fade_rate)
@@ -76,9 +83,9 @@ def main():
         data = {}
 
     if phase == "stop":
-        samples = chord(STOP_CHORD, 0.5, 0.20, fade_rate=4)
+        samples = chord(STOP_CHORD, 2.0, 0.22, fade_rate=2.5, power=1.6)
     elif phase == "subagent_stop":
-        samples = chord(SUBAGENT_STOP_CHORD, 0.4, 0.18, fade_rate=5)
+        samples = chord(SUBAGENT_STOP_CHORD, 1.2, 0.18, fade_rate=3.0, power=1.4)
     elif phase == "post":
         samples = gen(200, 0.03, 0.07, "sine", 35)
     else:
